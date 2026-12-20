@@ -1,0 +1,16 @@
+[package]
+name = "delta-kiosk"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tao = "0.38"
+wry = "0.58.2"
+sysinfo = "0.40.5"
+serde = { version = "1", features = ["derive"] }
+toml = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true

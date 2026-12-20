@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>delta-kiosk</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; cursor: none;
+               font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  aside { position: fixed; left: 0; top: 0; bottom: 0; width: 30vw; box-sizing: border-box;
+          padding: 5vh 2.5vw; display: flex; flex-direction: column; justify-content: center;
+          background: linear-gradient(90deg, rgba(0,0,0,.75) 95%, rgba(0,0,0,0)); color: #fff; }
+  aside::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(20px);
+  -webkit-mask-image: linear-gradient(90deg, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, #000 95%, transparent);
+  }
+  h2 { margin: 0 0 .3vh; font-size: 1.9vh; font-weight: 600; color: #7fd4ff; }
+  p  { margin: 0 0 3.2vh; font-size: 2.1vh; line-height: 1.3; font-weight: 400; }
+  .price { position: fixed; left: 2.5vw; bottom: 4vh; color: #fff; font-weight: 800;
+           font-size: 11vh; letter-spacing: -.02em; line-height: 1;
+           text-shadow: 0 .4vh 2vh rgba(0,0,0,.6); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+  <video src="/video" autoplay muted loop playsinline></video>
+  <aside>{{SPECS}}</aside>
+  <div class="price">{{PRICE}}</div>
+<script>
+  addEventListener("keydown", e => e.preventDefault(), true);
+  addEventListener("contextmenu", e => e.preventDefault());
+  setInterval(() => document.querySelector("video").play().catch(() => {}), 2000);
+</script>
+</body>
+</html>
