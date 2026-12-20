@@ -86,12 +86,28 @@ fn main() -> Result<(), Box<dyn Error>> {
 
 // Fill the HTML template. `&str` = borrowed text; `String` = owned, growable text.
 fn build_page(price: f64) -> String {
-    let specs: String = specs()
-        .iter() // Loop over the list without consuming it
-        .map(|(label, value)| format!("<h2>{label}:</h2><p>{}</p>", esc(value)))
-        .collect(); // Glue all the pieces into one String
-    HTML.replace("{{SPECS}}", &specs).replace("{{PRICE}}", &format!("{price} €"))
+    let score = system_score();
+    let score_color = if score >= 7.0 {
+        "#45d483" // green
+    } else if score >= 4.0 {
+        "#ffd166" // amber
+    } else {
+        "#ff6b6b" // red
+    };
+
+    let specs_html: String = specs()
+    .iter()
+    .map(|(label, value)| format!("<h2>{label}</h2><p>{}</p>", esc(value)))
+    .collect();
+
+    let score_html = format!(
+        r#"<h2>Puntuación:</h2><p class="score" style="color:{score_color}">{score:.1}/10</p>"#
+    );
+
+    HTML.replace("{{SPECS}}", &format!("{specs_html}{score_html}"))
+    .replace("{{PRICE}}", &format!("{price} €"))
 }
+
 
 // Escape HTML special characters so hardware names can't break the page.
 fn esc(s: &str) -> String {
@@ -134,6 +150,32 @@ fn specs() -> Vec<(&'static str, String)> {
         ("Sistema operativo", os()),
     ]
 }
+
+fn system_score() -> f64 {
+    let sys = System::new_all().expect("Cannot read system info");
+    let cpu_score = (sys.cpus().len() as f64 / 16.0 * 10.0).min(10.0);
+    let ram_score =
+    (sys.total_memory() as f64 / (16.0 * (1u64 << 30) as f64) * 10.0).min(10.0);
+    let gpu_name = gpu().to_lowercase();
+    let gpu_score = if gpu_name.contains("desconocida") {
+        5.0
+    } else if gpu_name.contains("[discrete]") {
+        9.0
+    } else {
+        6.0
+    };
+    let storage_name = storage().to_lowercase();
+    let storage_score = if storage_name.contains("ssd") {
+        9.0
+    } else if storage_name.contains("hdd") {
+        4.0
+    } else {
+        5.0
+    };
+    (cpu_score + ram_score + gpu_score + storage_score) / 4.0
+}
+
+
 
 fn cpu(sys: &System) -> String {
     // `let ... else` = unwrap or bail out early.
